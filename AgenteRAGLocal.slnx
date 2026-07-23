@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="AgenteRAGLocal.API/AgenteRAGLocal.API.csproj" />
+  <Project Path="AgenteRAGLocal.Application/AgenteRAGLocal.Application.csproj" />
+  <Project Path="AgenteRAGLocal.Blazor/AgenteRAGLocal.Blazor.csproj" />
+  <Project Path="AgenteRAGLocal.Domain/AgenteRAGLocal.Domain.csproj" />
+  <Project Path="AgenteRAGLocal.Infrastructure/AgenteRAGLocal.Infrastructure.csproj" />
+</Solution>

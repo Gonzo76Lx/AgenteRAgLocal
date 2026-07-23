@@ -1,0 +1,325 @@
+@page "/manageknowledge"
+@using AgenteRAGLocal.Domain.Models
+@inject IHttpClientFactory HttpClientFactory
+@inject Microsoft.JSInterop.IJSRuntime JS
+@rendermode InteractiveServer
+
+<PageTitle>Conhecimento Manual - Agente RAG Local</PageTitle>
+
+<div class="d-flex flex-column gap-4">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold mb-1">Alimentar Conhecimento Local</h2>
+            <p class="text-secondary mb-0">Adiciona artigos, procedimentos manuais, notas de texto ou imagens coladas diretamente para o agente.</p>
+        </div>
+    </div>
+
+    <!-- Stats Widgets Bar -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon-wrapper cyan">
+                <i class="bi bi-journal-richtext"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">@_conhecimentos.Count</span>
+                <span class="stat-label">Total de Artigos</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper emerald">
+                <i class="bi bi-check2-square"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">@_conhecimentos.Count(c => c.Processado)</span>
+                <span class="stat-label">Artigos Processados</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper amber">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">@_conhecimentos.Count(c => !c.Processado)</span>
+                <span class="stat-label">Pendentes de Indexação</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add New Knowledge Form -->
+    <div class="glass-card">
+        <div class="card-header-custom">
+            <h3 class="card-header-title">
+                <i class="bi bi-pencil-square text-primary"></i>
+                <span>Novo Registo de Conhecimento</span>
+            </h3>
+        </div>
+        <div class="card-body-custom d-flex flex-column gap-3">
+            <div>
+                <label class="form-label-custom">Título ou Referência</label>
+                <input type="text" 
+                       class="form-control-custom" 
+                       @bind="_novoConhecimento.Titulo" 
+                       placeholder="Ex: Procedimentos de Segurança e Resposta a Incidentes" />
+            </div>
+
+            <div>
+                <label class="form-label-custom">Conteúdo (Suporta Rich Text e Imagens Coladas)</label>
+                <div class="editor-container">
+                    <div class="editor-toolbar">
+                        <button type="button" class="editor-btn" title="Negrito" @onclick='() => ExecFormat("bold")'>
+                            <i class="bi bi-type-bold"></i>
+                        </button>
+                        <button type="button" class="editor-btn" title="Itálico" @onclick='() => ExecFormat("italic")'>
+                            <i class="bi bi-type-italic"></i>
+                        </button>
+                        <button type="button" class="editor-btn" title="Sublinhado" @onclick='() => ExecFormat("underline")'>
+                            <i class="bi bi-type-underline"></i>
+                        </button>
+                        <div style="width: 1px; background: rgba(255,255,255,0.1); margin: 0 4px;"></div>
+                        <button type="button" class="editor-btn" title="Lista com Marcadores" @onclick='() => ExecFormat("insertUnorderedList")'>
+                            <i class="bi bi-list-ul"></i>
+                        </button>
+                        <button type="button" class="editor-btn" title="Limpar Formatação" @onclick='() => ExecFormat("removeFormat")'>
+                            <i class="bi bi-eraser"></i>
+                        </button>
+                    </div>
+                    <div class="editor-content" contenteditable="true" id="editor"></div>
+                </div>
+                <small class="text-muted mt-1 d-block">Podes colar diretamente texto formatado de sites, Word ou capturas de ecrã (imagens).</small>
+            </div>
+
+            <div class="d-flex justify-content-end mt-2">
+                <button class="btn-primary-gradient" @onclick="GuardarConhecimento" disabled="@_processando">
+                    @if (_processando)
+                    {
+                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                        <span>A guardar...</span>
+                    }
+                    else
+                    {
+                        <i class="bi bi-floppy-fill me-1"></i>
+                        <span>Guardar Conhecimento</span>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registered Knowledge List -->
+    <div class="glass-card">
+        <div class="card-header-custom flex-wrap gap-2">
+            <h3 class="card-header-title">
+                <i class="bi bi-journal-text text-info"></i>
+                <span>Conhecimentos Manuais Registados (@ConhecimentosFiltrados.Count())</span>
+            </h3>
+
+            <!-- Search Filter Bar -->
+            <div class="search-filter-box">
+                <div class="input-group input-group-sm" style="width: 260px;">
+                    <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control bg-dark border-secondary text-light" placeholder="Procurar título..." @bind="_filtroTexto" @bind:event="oninput" />
+                </div>
+            </div>
+        </div>
+        <div class="card-body-custom p-0">
+            @if (!ConhecimentosFiltrados.Any())
+            {
+                <div class="text-center py-5 text-secondary">
+                    <i class="bi bi-journal-x fs-1 d-block mb-2 text-muted"></i>
+                    <p class="mb-0">Nenhum registo de conhecimento encontrado.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-custom-wrapper">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Data Criação</th>
+                                <th>Estado</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ConhecimentosFiltrados)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <i class="bi bi-journal-bookmark me-2 text-primary"></i>
+                                        @item.Titulo
+                                    </td>
+                                    <td class="text-secondary">@item.DataCriacao.ToShortDateString()</td>
+                                    <td>
+                                        @if (item.Processado)
+                                        {
+                                            <span class="badge-custom badge-success-glow">
+                                                <i class="bi bi-check-circle-fill"></i> Processado
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-custom badge-warning-glow">
+                                                <i class="bi bi-clock-history"></i> Pendente
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        @if (!item.Processado)
+                                        {
+                                            <button class="btn-ghost-warning me-2" @onclick="() => Reprocessar(item.Id)">
+                                                <i class="bi bi-arrow-repeat"></i> Reprocessar
+                                            </button>
+                                        }
+                                        <button class="btn-ghost-danger" @onclick="() => Eliminar(item.Id)">
+                                            <i class="bi bi-trash-fill"></i> Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private ConhecimentoManual _novoConhecimento = new();
+    private List<ConhecimentoManual> _conhecimentos = new();
+    private bool _processando = false;
+    private string _htmlContent = "";
+    private string _filtroTexto = "";
+
+    private IEnumerable<ConhecimentoManual> ConhecimentosFiltrados =>
+        string.IsNullOrWhiteSpace(_filtroTexto)
+            ? _conhecimentos
+            : _conhecimentos.Where(c => c.Titulo.Contains(_filtroTexto, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarConhecimentos();
+    }
+
+    private async Task ExecFormat(string command)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("editorHelpers.formatDoc", command);
+        }
+        catch { }
+    }
+
+    private async Task CarregarConhecimentos()
+    {
+        try 
+        {
+            var client = HttpClientFactory.CreateClient("API");
+            _conhecimentos = await client.GetFromJsonAsync<List<ConhecimentoManual>>("api/conhecimento") ?? new();
+        }
+        catch { }
+    }
+
+    private async Task GuardarConhecimento()
+    {
+        try 
+        {
+            if (string.IsNullOrWhiteSpace(_novoConhecimento.Titulo))
+            {
+                await MostrarToast("Aviso", "Por favor, define um título.", "warning");
+                return;
+            }
+
+            _processando = true;
+            StateHasChanged();
+
+            try 
+            {
+                _htmlContent = await JS.InvokeAsync<string>("editorHelpers.getEditorContent", "editor");
+            }
+            catch (Exception jsEx)
+            {
+                await MostrarToast("Erro JS", jsEx.Message, "danger");
+                _processando = false;
+                StateHasChanged();
+                return;
+            }
+            
+            _novoConhecimento.ConteudoHtml = _htmlContent ?? "";
+
+            if (string.IsNullOrWhiteSpace(_novoConhecimento.ConteudoHtml) || _novoConhecimento.ConteudoHtml == "<br>")
+            {
+                await MostrarToast("Aviso", "O conteúdo não pode estar vazio.", "warning");
+                _processando = false;
+                StateHasChanged();
+                return;
+            }
+
+            var client = HttpClientFactory.CreateClient("API");
+            var response = await client.PostAsJsonAsync("api/conhecimento", _novoConhecimento);
+
+            if (response.IsSuccessStatusCode)
+            {
+                await MostrarToast("Sucesso", "Conhecimento guardado com sucesso!", "success");
+                _novoConhecimento = new();
+                try 
+                { 
+                    await JS.InvokeVoidAsync("editorHelpers.clearEditor", "editor");
+                } 
+                catch { }
+                await CarregarConhecimentos();
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                await MostrarToast("Erro ao guardar", $"{response.ReasonPhrase} - {error}", "danger");
+            }
+        }
+        catch (Exception ex)
+        {
+            await MostrarToast("Exceção", ex.Message, "danger");
+        }
+        finally
+        {
+            _processando = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task Eliminar(int id)
+    {
+        var client = HttpClientFactory.CreateClient("API");
+        var response = await client.DeleteAsync($"api/conhecimento/{id}");
+        if (response.IsSuccessStatusCode)
+            await MostrarToast("Eliminado", "Conhecimento removido com sucesso.", "warning");
+        else
+            await MostrarToast("Erro ao eliminar", response.ReasonPhrase ?? "Erro", "danger");
+        await CarregarConhecimentos();
+    }
+
+    private async Task Reprocessar(int id)
+    {
+        var client = HttpClientFactory.CreateClient("API");
+        var response = await client.PostAsync($"api/conhecimento/{id}/reprocessar", null);
+
+        if (response.IsSuccessStatusCode)
+            await MostrarToast("Reprocessamento", "Reprocessamento iniciado.", "info");
+        else
+            await MostrarToast("Erro ao reprocessar", response.ReasonPhrase ?? "Erro", "danger");
+
+        await CarregarConhecimentos();
+    }
+
+    private async Task MostrarToast(string titulo, string mensagem, string tipo)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("uiHelpers.showToast", titulo, mensagem, tipo);
+        }
+        catch { }
+    }
+}

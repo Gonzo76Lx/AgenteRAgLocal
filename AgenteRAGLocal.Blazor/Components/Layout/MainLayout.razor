@@ -1,0 +1,68 @@
+@inherits LayoutComponentBase
+
+<div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+        <a href="" class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-cpu-fill"></i>
+            </div>
+            <div class="d-flex flex-column">
+                <span class="brand-text">RAG Local</span>
+                <span class="brand-badge">Sem GPU</span>
+            </div>
+        </a>
+
+        <div class="nav-section-title">Navegação Principal</div>
+        <ul class="nav-menu">
+            <li>
+                <NavLink class="nav-item-custom" href="" Match="NavLinkMatch.All">
+                    <i class="bi bi-chat-square-dots-fill"></i>
+                    <span>Assistente Chat</span>
+                </NavLink>
+            </li>
+            <li>
+                <NavLink class="nav-item-custom" href="managedocs">
+                    <i class="bi bi-file-earmark-pdf-fill"></i>
+                    <span>Gestão Documentos</span>
+                </NavLink>
+            </li>
+            <li>
+                <NavLink class="nav-item-custom" href="manageknowledge">
+                    <i class="bi bi-journal-richtext"></i>
+                    <span>Conhecimento Manual</span>
+                </NavLink>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="system-status-card">
+                <div class="status-dot"></div>
+                <div class="status-info">
+                    <span class="status-title">Sistema Operacional</span>
+                    <span class="status-desc">Vector Store &amp; Local RAG</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+        <header class="top-navbar">
+            <h1 class="page-heading">
+                <i class="bi bi-layers-half text-primary me-2"></i>
+                <span>Agente de Inteligência Artificial Local</span>
+            </h1>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="badge-custom badge-success-glow">
+                    <i class="bi bi-shield-check"></i> 100% Privado
+                </div>
+            </div>
+        </header>
+
+        <div class="content-container">
+            @Body
+        </div>
+    </main>
+</div>

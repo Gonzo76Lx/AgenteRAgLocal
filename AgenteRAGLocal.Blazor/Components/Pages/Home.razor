@@ -1,0 +1,220 @@
+@page "/"
+@inject IHttpClientFactory ClientFactory
+@inject IJSRuntime JS
+@rendermode InteractiveServer
+
+<PageTitle>Chat - Agente RAG Local</PageTitle>
+
+<div class="chat-wrapper">
+    <!-- Chat Action Header -->
+    <div class="chat-header-bar">
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge-custom badge-success-glow">
+                <i class="bi bi-cpu-fill"></i> Motor RAG Ativo
+            </span>
+            <span class="text-secondary small">(@_mensagens.Count mensagens na sessão)</span>
+        </div>
+        @if (_mensagens.Count > 0)
+        {
+            <button class="btn-ghost-danger py-1 px-2" @onclick="LimparChat" title="Limpar histórico do chat">
+                <i class="bi bi-trash3-fill"></i> Limpar Chat
+            </button>
+        }
+    </div>
+
+    <!-- Scrollable Chat Area -->
+    <div class="chat-box" id="chatContainer">
+        @if (_mensagens.Count == 0)
+        {
+            <div class="d-flex flex-column align-items-center justify-content-center h-100 text-center py-5">
+                <div class="brand-icon mb-3" style="width: 64px; height: 64px; font-size: 2rem;">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <h3 class="fw-bold mb-2">Assistente RAG Local</h3>
+                <p class="text-secondary mb-4" style="max-width: 480px;">
+                    Faz perguntas sobre os teus documentos PDF, Word ou conteúdos manuais registados na tua base de conhecimento privada.
+                </p>
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-light" @onclick='() => SelecionarSugestao("Qual é o resumo dos documentos carregados?")'>
+                        <i class="bi bi-sparkles me-1 text-warning"></i> Resumo dos documentos
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-light" @onclick='() => SelecionarSugestao("Quais são os principais tópicos da base de conhecimento?")'>
+                        <i class="bi bi-list-check me-1 text-info"></i> Tópicos de conhecimento
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-light" @onclick='() => SelecionarSugestao("Como posso carregar novos manuais?")'>
+                        <i class="bi bi-question-circle me-1 text-success"></i> Ajuda com documentos
+                    </button>
+                </div>
+            </div>
+        }
+        else
+        {
+            @foreach (var msg in _mensagens)
+            {
+                <div class="chat-message @(msg.IsUser ? "user" : "agent")">
+                    <div class="avatar @(msg.IsUser ? "user-avatar" : "agent-avatar")">
+                        <i class="bi @(msg.IsUser ? "bi-person-fill" : "bi-robot")"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-sender">
+                            <span>@(msg.IsUser ? "Tu" : "Agente RAG")</span>
+                            <span class="text-muted ms-2 fw-normal" style="font-size: 0.7rem;">@msg.Hora</span>
+                        </div>
+                        <div class="bubble">
+                            @msg.Texto
+                            @if (!msg.IsUser)
+                            {
+                                <button class="btn-copy-bubble" @onclick="() => CopiarTexto(msg.Texto)" title="Copiar resposta">
+                                    <i class="bi bi-clipboard me-1"></i> Copiar
+                                </button>
+                            }
+                        </div>
+                        @if (!msg.IsUser && !string.IsNullOrEmpty(msg.ImageUrl))
+                        {
+                            <img src="@msg.ImageUrl" class="chat-attachment" alt="Anexo de Imagem" />
+                        }
+                    </div>
+                </div>
+            }
+        }
+
+        @if (_processando)
+        {
+            <div class="chat-message agent">
+                <div class="avatar agent-avatar">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <div class="message-content">
+                    <div class="message-sender">Agente RAG</div>
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Floating Chat Input Bar -->
+    <div class="chat-input-bar">
+        <i class="bi bi-chat-left-text text-secondary fs-5 ms-1"></i>
+        <input type="text" 
+               class="chat-input" 
+               @bind="_pergunta" 
+               @bind:event="oninput" 
+               @onkeyup="HandleKeyUp" 
+               placeholder="Faz uma pergunta sobre os teus documentos..." 
+               disabled="@_processando" />
+        
+        <button class="btn-primary-gradient" 
+                @onclick="EnviarPergunta" 
+                disabled="@(string.IsNullOrWhiteSpace(_pergunta) || _processando)">
+            @if (_processando)
+            {
+                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                <span>A pensar...</span>
+            }
+            else
+            {
+                <span>Enviar</span>
+                <i class="bi bi-send-fill ms-1"></i>
+            }
+        </button>
+    </div>
+</div>
+
+@code {
+    private string _pergunta = "";
+    private bool _processando = false;
+    private List<ChatMessage> _mensagens = new();
+
+    private async Task SelecionarSugestao(string sugestao)
+    {
+        _pergunta = sugestao;
+        await EnviarPergunta();
+    }
+
+    private void LimparChat()
+    {
+        _mensagens.Clear();
+    }
+
+    private async Task CopiarTexto(string texto)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("chatHelpers.copyToClipboard", texto);
+        }
+        catch { }
+    }
+
+    private async Task EnviarPergunta()
+    {
+        if (string.IsNullOrWhiteSpace(_pergunta)) return;
+
+        var userMsg = _pergunta;
+        var horaAtual = DateTime.Now.ToString("HH:mm");
+        _mensagens.Add(new ChatMessage { Texto = userMsg, IsUser = true, Hora = horaAtual });
+        _pergunta = "";
+        _processando = true;
+        await ScrollToBottom();
+
+        try
+        {
+            var client = ClientFactory.CreateClient("API");
+            var response = await client.PostAsJsonAsync("api/chat/pergunta", userMsg);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                System.Console.WriteLine($"[DEBUG_LOG] Resposta da API: {content}");
+                
+                var result = await response.Content.ReadFromJsonAsync<ChatResult>();
+                var textoResposta = result?.Resposta ?? "Sem resposta (erro na leitura do JSON).";
+                _mensagens.Add(new ChatMessage { Texto = textoResposta, IsUser = false, Hora = DateTime.Now.ToString("HH:mm") });
+            }
+            else
+            {
+                _mensagens.Add(new ChatMessage { Texto = "Erro na API: " + response.ReasonPhrase, IsUser = false, Hora = DateTime.Now.ToString("HH:mm") });
+            }
+        }
+        catch (Exception ex)
+        {
+            _mensagens.Add(new ChatMessage { Texto = "Erro: " + ex.Message, IsUser = false, Hora = DateTime.Now.ToString("HH:mm") });
+        }
+        finally
+        {
+            _processando = false;
+            await ScrollToBottom();
+        }
+    }
+
+    private async Task HandleKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await EnviarPergunta();
+    }
+
+    private async Task ScrollToBottom()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("chatHelpers.scrollToBottom", "chatContainer");
+        }
+        catch { }
+    }
+
+    private class ChatMessage
+    {
+        public string Texto { get; set; } = "";
+        public bool IsUser { get; set; }
+        public string? ImageUrl { get; set; }
+        public string Hora { get; set; } = "";
+    }
+
+    private class ChatResult 
+    { 
+        [System.Text.Json.Serialization.JsonPropertyName("resposta")] 
+        public string Resposta { get; set; } = ""; 
+    }
+}

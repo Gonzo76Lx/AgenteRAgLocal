@@ -1,0 +1,11 @@
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Domain\bin\Debug\net10.0\AgenteRAGLocal.Domain.deps.json
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Domain\bin\Debug\net10.0\AgenteRAGLocal.Domain.dll
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Domain\bin\Debug\net10.0\AgenteRAGLocal.Domain.pdb
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Domain\obj\Debug\net10.0\AgenteRAGLocal.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Domain\obj\Debug\net10.0\AgenteRAGLocal.Domain.AssemblyInfoInputs.cache
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Domain\obj\Debug\net10.0\AgenteRAGLocal.Domain.AssemblyInfo.cs
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Domain\obj\Debug\net10.0\AgenteRAGLocal.Domain.csproj.CoreCompileInputs.cache
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Domain\obj\Debug\net10.0\AgenteRAGLocal.Domain.dll
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Domain\obj\Debug\net10.0\refint\AgenteRAGLocal.Domain.dll
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Domain\obj\Debug\net10.0\AgenteRAGLocal.Domain.pdb
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Domain\obj\Debug\net10.0\ref\AgenteRAGLocal.Domain.dll

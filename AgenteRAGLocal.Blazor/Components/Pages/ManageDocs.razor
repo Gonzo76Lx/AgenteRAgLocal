@@ -1,0 +1,399 @@
+@page "/managedocs"
+@using AgenteRAGLocal.Domain.Models
+@inject IHttpClientFactory ClientFactory
+@inject IJSRuntime JS
+@rendermode InteractiveServer
+
+<PageTitle>Gestão de Documentos - Agente RAG Local</PageTitle>
+
+<div class="d-flex flex-column gap-4">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold mb-1">Base de Dados de Conhecimento</h2>
+            <p class="text-secondary mb-0">Carrega, organiza e sincroniza documentos PDF e Word com o motor vectorial Qdrant.</p>
+        </div>
+    </div>
+
+    <!-- Stats Widgets Bar -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon-wrapper indigo">
+                <i class="bi bi-file-earmark-pdf-fill"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">@_documentos.Count</span>
+                <span class="stat-label">Total de Documentos</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper emerald">
+                <i class="bi bi-database-check"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">@_documentos.Count(d => d.Processado)</span>
+                <span class="stat-label">Vetorizados no Qdrant</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper amber">
+                <i class="bi bi-hdd-network-fill"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">@GetTamanhoTotalFormatted()</span>
+                <span class="stat-label">Espaço Armazenado</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper cyan">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">Qdrant Vector DB</span>
+                <span class="stat-label">Estado: Ativo</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Upload Section -->
+    <div class="glass-card">
+        <div class="card-header-custom">
+            <h3 class="card-header-title">
+                <i class="bi bi-cloud-arrow-up-fill text-primary"></i>
+                <span>Carregar Novo Documento (PDF ou Word)</span>
+            </h3>
+        </div>
+        <div class="card-body-custom">
+            <div class="file-dropzone">
+                <InputFile OnChange="UploadFile" class="opacity-0 position-absolute top-0 start-0 w-100 h-100" style="cursor: pointer;" />
+                <div class="dropzone-icon">
+                    @if (_uploading)
+                    {
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">A carregar...</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <i class="bi bi-file-earmark-arrow-up"></i>
+                    }
+                </div>
+                <div class="dropzone-title">
+                    @if (_uploading)
+                    {
+                        <span>A carregar e processar documento...</span>
+                    }
+                    else
+                    {
+                        <span>Clica ou arrasta um ficheiro PDF / DOCX para esta área</span>
+                    }
+                </div>
+                <div class="dropzone-sub">Suporta PDF, DOC, DOCX até 10 MB</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Documents List Section -->
+    <div class="glass-card">
+        <div class="card-header-custom flex-wrap gap-2">
+            <h3 class="card-header-title">
+                <i class="bi bi-folder-fill text-warning"></i>
+                <span>Documentos no Sistema (@DocumentosFiltrados.Count())</span>
+            </h3>
+
+            <!-- Search Filter Bar -->
+            <div class="search-filter-box">
+                <div class="input-group input-group-sm" style="width: 260px;">
+                    <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control bg-dark border-secondary text-light" placeholder="Procurar título..." @bind="_filtroTexto" @bind:event="oninput" />
+                </div>
+            </div>
+        </div>
+        <div class="card-body-custom p-0">
+            @if (!DocumentosFiltrados.Any())
+            {
+                <div class="text-center py-5 text-secondary">
+                    <i class="bi bi-inbox fs-1 d-block mb-2 text-muted"></i>
+                    <p class="mb-0">Nenhum documento encontrado.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-custom-wrapper">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Data Upload</th>
+                                <th>Tamanho</th>
+                                <th>Estado</th>
+                                <th>Resumo / Detalhes</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var doc in DocumentosFiltrados)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <i class="bi bi-file-earmark-text me-2 text-primary"></i>
+                                        @doc.Titulo
+                                    </td>
+                                    <td class="text-secondary">@doc.DataUpload.ToShortDateString()</td>
+                                    <td class="text-secondary">@(doc.TamanhoBytes / 1024) KB</td>
+                                    <td>
+                                        @if (doc.Processado)
+                                        {
+                                            <span class="badge-custom badge-success-glow">
+                                                <i class="bi bi-check-circle-fill"></i> Vetorizado
+                                            </span>
+                                        }
+                                        else if (IsFalha(doc))
+                                        {
+                                            <span class="badge-custom badge-danger-glow">
+                                                <i class="bi bi-x-circle-fill"></i> Falhou
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-custom badge-warning-glow">
+                                                <i class="bi bi-clock-history"></i> Em processamento
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-secondary text-truncate" style="max-width: 250px;" title="@doc.Resumo">
+                                        @(string.IsNullOrEmpty(doc.Resumo) ? "-" : doc.Resumo)
+                                    </td>
+                                    <td class="text-end">
+                                        <button class="btn-ghost-primary me-1" @onclick="() => VerDetalhes(doc)" title="Ver Detalhes">
+                                            <i class="bi bi-eye-fill"></i>
+                                        </button>
+                                        <button class="btn-ghost-warning me-1" @onclick="() => Reprocessar(doc.Id)">
+                                            <i class="bi bi-arrow-repeat"></i> Reprocessar
+                                        </button>
+                                        <button class="btn-ghost-danger" @onclick="() => Eliminar(doc.Id)">
+                                            <i class="bi bi-trash-fill"></i> Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Maintenance / Global Operations Section -->
+    <div class="glass-card">
+        <div class="card-header-custom">
+            <h3 class="card-header-title text-danger">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                <span>Manutenção &amp; Operações Globais</span>
+            </h3>
+        </div>
+        <div class="card-body-custom">
+            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                <div>
+                    <h5 class="fw-bold mb-1 fs-6">Zona de Purga de Dados</h5>
+                    <p class="text-secondary mb-0 small">As operações de limpeza são independentes e irreversíveis.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn-ghost-warning" @onclick="EspurgarQdrantTotal">
+                        <i class="bi bi-database-dash"></i> Espurgar Qdrant (Total)
+                    </button>
+                    <button class="btn-ghost-danger" @onclick="EspurgarSqlTotal">
+                        <i class="bi bi-trash3-fill"></i> Espurgar SQL (Total)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Detalhes do Documento -->
+@if (_docSelecionado != null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content dark-modal">
+                <div class="modal-header dark-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-file-earmark-text text-primary me-2"></i>
+                        @_docSelecionado.Titulo
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="FecharModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-dark rounded border border-secondary">
+                                <small class="text-secondary d-block">ID do Documento</small>
+                                <strong>#@_docSelecionado.Id</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-dark rounded border border-secondary">
+                                <small class="text-secondary d-block">Data de Upload</small>
+                                <strong>@_docSelecionado.DataUpload.ToString("dd/MM/yyyy HH:mm")</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-secondary mb-2">Resumo / Conteúdo Extraído:</h6>
+                    <div class="p-3 bg-dark rounded border border-secondary text-light" style="max-height: 250px; overflow-y: auto; white-space: pre-wrap;">
+                        @(string.IsNullOrWhiteSpace(_docSelecionado.Resumo) ? "Sem resumo disponível." : _docSelecionado.Resumo)
+                    </div>
+                </div>
+                <div class="modal-footer dark-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" @onclick="FecharModal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Documento> _documentos = new();
+    private bool _uploading = false;
+    private string _filtroTexto = "";
+    private Documento? _docSelecionado;
+
+    private IEnumerable<Documento> DocumentosFiltrados => 
+        string.IsNullOrWhiteSpace(_filtroTexto) 
+            ? _documentos 
+            : _documentos.Where(d => d.Titulo.Contains(_filtroTexto, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarDocumentos();
+    }
+
+    private string GetTamanhoTotalFormatted()
+    {
+        var bytes = _documentos.Sum(d => d.TamanhoBytes);
+        if (bytes > 1024 * 1024)
+            return $"{bytes / (1024 * 1024.0):F1} MB";
+        return $"{bytes / 1024} KB";
+    }
+
+    private void VerDetalhes(Documento doc)
+    {
+        _docSelecionado = doc;
+    }
+
+    private void FecharModal()
+    {
+        _docSelecionado = null;
+    }
+
+    private async Task CarregarDocumentos()
+    {
+        try 
+        {
+            var client = ClientFactory.CreateClient("API");
+            _documentos = await client.GetFromJsonAsync<List<Documento>>("api/documentos") ?? new();
+        }
+        catch { }
+    }
+
+    private async Task UploadFile(InputFileChangeEventArgs e)
+    {
+        _uploading = true;
+        try
+        {
+            var file = e.File;
+            var client = ClientFactory.CreateClient("API");
+            
+            using var content = new MultipartFormDataContent();
+            var fileContent = new StreamContent(file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024));
+            content.Add(fileContent, "file", file.Name);
+
+            var response = await client.PostAsync("api/documentos/upload", content);
+            if (response.IsSuccessStatusCode)
+            {
+                await MostrarToast("Upload Concluído", "Documento enviado e enviado para vetorização.", "success");
+                await CarregarDocumentos();
+            }
+            else
+            {
+                await MostrarToast("Erro Upload", $"Falha ao carregar: {response.ReasonPhrase}", "danger");
+            }
+        }
+        catch (Exception ex)
+        {
+            await MostrarToast("Erro Upload", ex.Message, "danger");
+        }
+        finally
+        {
+            _uploading = false;
+        }
+    }
+
+    private async Task Reprocessar(int id)
+    {
+        var client = ClientFactory.CreateClient("API");
+        var response = await client.PostAsync($"api/documentos/{id}/reprocessar", null);
+        if (response.IsSuccessStatusCode)
+            await MostrarToast("Reprocessamento", "Reprocessamento iniciado com sucesso.", "info");
+        else
+            await MostrarToast("Erro Reprocessar", response.ReasonPhrase ?? "Erro", "danger");
+        await CarregarDocumentos();
+    }
+
+    private async Task Eliminar(int id)
+    {
+        var client = ClientFactory.CreateClient("API");
+        var response = await client.DeleteAsync($"api/documentos/{id}");
+        if (response.IsSuccessStatusCode)
+            await MostrarToast("Documento Eliminado", "Ficheiro removido do SQL e Qdrant.", "warning");
+        else
+            await MostrarToast("Erro ao Eliminar", response.ReasonPhrase ?? "Erro", "danger");
+        await CarregarDocumentos();
+    }
+
+    private async Task EspurgarQdrantTotal()
+    {
+        var client = ClientFactory.CreateClient("API");
+        var response = await client.DeleteAsync("api/manutencao/qdrant-total");
+        if (response.IsSuccessStatusCode)
+            await MostrarToast("Purga Concluída", "Base de dados Qdrant limpa.", "warning");
+        else
+            await MostrarToast("Erro na Purga", response.ReasonPhrase ?? "Erro", "danger");
+    }
+
+    private async Task EspurgarSqlTotal()
+    {
+        var client = ClientFactory.CreateClient("API");
+        var response = await client.DeleteAsync("api/manutencao/sql-total");
+        if (response.IsSuccessStatusCode)
+            await MostrarToast("Purga Concluída", "Base de dados SQL limpa.", "warning");
+        else
+            await MostrarToast("Erro na Purga", response.ReasonPhrase ?? "Erro", "danger");
+        await CarregarDocumentos();
+    }
+
+    private async Task MostrarToast(string titulo, string mensagem, string tipo)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("uiHelpers.showToast", titulo, mensagem, tipo);
+        }
+        catch { }
+    }
+
+    private static bool IsFalha(Documento doc)
+    {
+        if (doc.Processado || string.IsNullOrWhiteSpace(doc.Resumo))
+        {
+            return false;
+        }
+
+        var resumo = doc.Resumo.Trim();
+        return resumo.StartsWith("Falha", StringComparison.OrdinalIgnoreCase)
+               || resumo.StartsWith("Erro", StringComparison.OrdinalIgnoreCase);
+    }
+}

@@ -1,0 +1,17 @@
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\bin\Debug\net10.0\AgenteRAGLocal.Infrastructure.deps.json
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\bin\Debug\net10.0\AgenteRAGLocal.Infrastructure.runtimeconfig.json
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\bin\Debug\net10.0\AgenteRAGLocal.Infrastructure.dll
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\bin\Debug\net10.0\AgenteRAGLocal.Infrastructure.pdb
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\bin\Debug\net10.0\AgenteRAGLocal.Domain.dll
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\bin\Debug\net10.0\AgenteRAGLocal.Domain.pdb
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\obj\Debug\net10.0\AgenteRAGLocal.Infrastructure.csproj.AssemblyReference.cache
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\obj\Debug\net10.0\AgenteRAGLocal.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\obj\Debug\net10.0\AgenteRAGLocal.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\obj\Debug\net10.0\AgenteRAGLocal.Infrastructure.AssemblyInfo.cs
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\obj\Debug\net10.0\AgenteRAGLocal.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\obj\Debug\net10.0\AgenteRA.8F2FBA16.Up2Date
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\obj\Debug\net10.0\AgenteRAGLocal.Infrastructure.dll
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\obj\Debug\net10.0\refint\AgenteRAGLocal.Infrastructure.dll
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\obj\Debug\net10.0\AgenteRAGLocal.Infrastructure.pdb
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\obj\Debug\net10.0\AgenteRAGLocal.Infrastructure.genruntimeconfig.cache
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Infrastructure\obj\Debug\net10.0\ref\AgenteRAGLocal.Infrastructure.dll
