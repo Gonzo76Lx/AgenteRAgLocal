@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AgenteRAGLocal.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e9c4466bb539b680d033b0855e89b39e20adc52c")]
 [assembly: System.Reflection.AssemblyProductAttribute("AgenteRAGLocal.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AgenteRAGLocal.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

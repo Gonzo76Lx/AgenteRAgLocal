@@ -110,3 +110,4 @@ C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.API\obj\Debug\net10.0
 C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.API\obj\Debug\net10.0\AgenteRAGLocal.API.genruntimeconfig.cache
 C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.API\obj\Debug\net10.0\ref\AgenteRAGLocal.API.dll
 C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.API\bin\Debug\net10.0\Microsoft.Extensions.AI.OpenAI.dll
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.API\obj\Debug\net10.0\AgenteRAGLocal.API.sourcelink.json

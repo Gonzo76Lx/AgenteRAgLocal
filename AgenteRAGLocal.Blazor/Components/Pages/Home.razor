@@ -30,18 +30,18 @@
                 <div class="brand-icon mb-3" style="width: 64px; height: 64px; font-size: 2rem;">
                     <i class="bi bi-robot"></i>
                 </div>
-                <h3 class="fw-bold mb-2">Assistente RAG Local</h3>
+                <h3 class="fw-bold mb-2 text-dark">Assistente RAG Local</h3>
                 <p class="text-secondary mb-4" style="max-width: 480px;">
                     Faz perguntas sobre os teus documentos PDF, Word ou conteúdos manuais registados na tua base de conhecimento privada.
                 </p>
                 <div class="d-flex flex-wrap gap-2 justify-content-center">
-                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-light" @onclick='() => SelecionarSugestao("Qual é o resumo dos documentos carregados?")'>
+                    <button class="btn btn-sm btn-outline-primary bg-white text-dark border-secondary-subtle rounded-pill px-3 shadow-sm" @onclick='() => SelecionarSugestao("Qual é o resumo dos documentos carregados?")'>
                         <i class="bi bi-sparkles me-1 text-warning"></i> Resumo dos documentos
                     </button>
-                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-light" @onclick='() => SelecionarSugestao("Quais são os principais tópicos da base de conhecimento?")'>
+                    <button class="btn btn-sm btn-outline-primary bg-white text-dark border-secondary-subtle rounded-pill px-3 shadow-sm" @onclick='() => SelecionarSugestao("Quais são os principais tópicos da base de conhecimento?")'>
                         <i class="bi bi-list-check me-1 text-info"></i> Tópicos de conhecimento
                     </button>
-                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-light" @onclick='() => SelecionarSugestao("Como posso carregar novos manuais?")'>
+                    <button class="btn btn-sm btn-outline-primary bg-white text-dark border-secondary-subtle rounded-pill px-3 shadow-sm" @onclick='() => SelecionarSugestao("Como posso carregar novos manuais?")'>
                         <i class="bi bi-question-circle me-1 text-success"></i> Ajuda com documentos
                     </button>
                 </div>

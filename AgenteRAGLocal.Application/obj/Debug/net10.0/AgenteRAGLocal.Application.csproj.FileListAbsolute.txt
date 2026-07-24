@@ -15,3 +15,4 @@ C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Application\obj\Debug
 C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Application\obj\Debug\net10.0\refint\AgenteRAGLocal.Application.dll
 C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Application\obj\Debug\net10.0\AgenteRAGLocal.Application.pdb
 C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Application\obj\Debug\net10.0\ref\AgenteRAGLocal.Application.dll
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Application\obj\Debug\net10.0\AgenteRAGLocal.Application.sourcelink.json

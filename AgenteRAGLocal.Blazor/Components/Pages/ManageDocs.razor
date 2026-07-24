@@ -10,7 +10,7 @@
     <!-- Header Section -->
     <div class="d-flex justify-content-between align-items-center">
         <div>
-            <h2 class="fw-bold mb-1">Base de Dados de Conhecimento</h2>
+            <h2 class="fw-bold mb-1 text-dark">Base de Dados de Conhecimento</h2>
             <p class="text-secondary mb-0">Carrega, organiza e sincroniza documentos PDF e Word com o motor vectorial Qdrant.</p>
         </div>
     </div>
@@ -107,8 +107,8 @@
             <!-- Search Filter Bar -->
             <div class="search-filter-box">
                 <div class="input-group input-group-sm" style="width: 260px;">
-                    <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-search"></i></span>
-                    <input type="text" class="form-control bg-dark border-secondary text-light" placeholder="Procurar título..." @bind="_filtroTexto" @bind:event="oninput" />
+                    <span class="input-group-text bg-white border-secondary-subtle text-secondary"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control bg-white border-secondary-subtle text-dark" placeholder="Procurar título..." @bind="_filtroTexto" @bind:event="oninput" />
                 </div>
             </div>
         </div>
@@ -198,7 +198,7 @@
         <div class="card-body-custom">
             <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between">
                 <div>
-                    <h5 class="fw-bold mb-1 fs-6">Zona de Purga de Dados</h5>
+                    <h5 class="fw-bold mb-1 fs-6 text-dark">Zona de Purga de Dados</h5>
                     <p class="text-secondary mb-0 small">As operações de limpeza são independentes e irreversíveis.</p>
                 </div>
                 <div class="d-flex gap-2">
@@ -217,38 +217,38 @@
 <!-- Modal de Detalhes do Documento -->
 @if (_docSelecionado != null)
 {
-    <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);">
+    <div class="modal fade show d-block" tabindex="-1" style="background: rgba(15,23,42,0.4); backdrop-filter: blur(5px);">
         <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content dark-modal">
-                <div class="modal-header dark-header">
-                    <h5 class="modal-title fw-bold">
+            <div class="modal-content light-modal">
+                <div class="modal-header light-header">
+                    <h5 class="modal-title fw-bold text-dark">
                         <i class="bi bi-file-earmark-text text-primary me-2"></i>
                         @_docSelecionado.Titulo
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" @onclick="FecharModal"></button>
+                    <button type="button" class="btn-close" @onclick="FecharModal"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
-                            <div class="p-3 bg-dark rounded border border-secondary">
+                            <div class="p-3 bg-light rounded border border-secondary-subtle">
                                 <small class="text-secondary d-block">ID do Documento</small>
-                                <strong>#@_docSelecionado.Id</strong>
+                                <strong class="text-dark">#@_docSelecionado.Id</strong>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="p-3 bg-dark rounded border border-secondary">
+                            <div class="p-3 bg-light rounded border border-secondary-subtle">
                                 <small class="text-secondary d-block">Data de Upload</small>
-                                <strong>@_docSelecionado.DataUpload.ToString("dd/MM/yyyy HH:mm")</strong>
+                                <strong class="text-dark">@_docSelecionado.DataUpload.ToString("dd/MM/yyyy HH:mm")</strong>
                             </div>
                         </div>
                     </div>
 
                     <h6 class="fw-bold text-secondary mb-2">Resumo / Conteúdo Extraído:</h6>
-                    <div class="p-3 bg-dark rounded border border-secondary text-light" style="max-height: 250px; overflow-y: auto; white-space: pre-wrap;">
+                    <div class="p-3 bg-light rounded border border-secondary-subtle text-dark" style="max-height: 250px; overflow-y: auto; white-space: pre-wrap;">
                         @(string.IsNullOrWhiteSpace(_docSelecionado.Resumo) ? "Sem resumo disponível." : _docSelecionado.Resumo)
                     </div>
                 </div>
-                <div class="modal-footer dark-footer">
+                <div class="modal-footer light-footer">
                     <button type="button" class="btn btn-secondary btn-sm" @onclick="FecharModal">Fechar</button>
                 </div>
             </div>

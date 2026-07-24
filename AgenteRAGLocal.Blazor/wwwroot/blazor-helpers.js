@@ -48,20 +48,20 @@ window.uiHelpers = {
             success: 'bi-check-circle-fill text-success',
             danger: 'bi-x-circle-fill text-danger',
             warning: 'bi-exclamation-triangle-fill text-warning',
-            info: 'bi-info-circle-fill text-info'
+            info: 'bi-info-circle-fill text-primary'
         };
 
         const toastHtml = `
-            <div id="${toastId}" class="toast align-items-center text-white bg-dark border-secondary show" role="alert" aria-live="assertive" aria-atomic="true">
+            <div id="${toastId}" class="toast align-items-center text-dark bg-white border-secondary-subtle show" role="alert" aria-live="assertive" aria-atomic="true">
                 <div class="d-flex">
                     <div class="toast-body d-flex align-items-center gap-2">
                         <i class="bi ${iconMap[type] || iconMap.info} fs-5"></i>
                         <div>
-                            <strong>${title}</strong>
+                            <strong class="text-dark">${title}</strong>
                             <div class="small text-secondary">${message}</div>
                         </div>
                     </div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close" onclick="document.getElementById('${toastId}').remove()"></button>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close" onclick="document.getElementById('${toastId}').remove()"></button>
                 </div>
             </div>
         `;

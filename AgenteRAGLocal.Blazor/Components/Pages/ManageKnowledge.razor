@@ -10,7 +10,7 @@
     <!-- Header Section -->
     <div class="d-flex justify-content-between align-items-center">
         <div>
-            <h2 class="fw-bold mb-1">Alimentar Conhecimento Local</h2>
+            <h2 class="fw-bold mb-1 text-dark">Alimentar Conhecimento Local</h2>
             <p class="text-secondary mb-0">Adiciona artigos, procedimentos manuais, notas de texto ou imagens coladas diretamente para o agente.</p>
         </div>
     </div>
@@ -78,7 +78,7 @@
                         <button type="button" class="editor-btn" title="Sublinhado" @onclick='() => ExecFormat("underline")'>
                             <i class="bi bi-type-underline"></i>
                         </button>
-                        <div style="width: 1px; background: rgba(255,255,255,0.1); margin: 0 4px;"></div>
+                        <div style="width: 1px; background: rgba(0,0,0,0.1); margin: 0 4px;"></div>
                         <button type="button" class="editor-btn" title="Lista com Marcadores" @onclick='() => ExecFormat("insertUnorderedList")'>
                             <i class="bi bi-list-ul"></i>
                         </button>
@@ -119,8 +119,8 @@
             <!-- Search Filter Bar -->
             <div class="search-filter-box">
                 <div class="input-group input-group-sm" style="width: 260px;">
-                    <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-search"></i></span>
-                    <input type="text" class="form-control bg-dark border-secondary text-light" placeholder="Procurar título..." @bind="_filtroTexto" @bind:event="oninput" />
+                    <span class="input-group-text bg-white border-secondary-subtle text-secondary"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control bg-white border-secondary-subtle text-dark" placeholder="Procurar título..." @bind="_filtroTexto" @bind:event="oninput" />
                 </div>
             </div>
         </div>

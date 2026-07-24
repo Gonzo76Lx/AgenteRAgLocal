@@ -110,5 +110,6 @@ C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Blazor\obj\Debug\net1
 C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Blazor\obj\Debug\net10.0\AgenteRAGLocal.Blazor.genruntimeconfig.cache
 C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Blazor\obj\Debug\net10.0\ref\AgenteRAGLocal.Blazor.dll
 C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Blazor\bin\Debug\net10.0\Microsoft.Extensions.AI.OpenAI.dll
-C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Blazor\obj\Debug\net10.0\compressed\nx7ksmrpig-{0}-v8fdlf7a5h-v8fdlf7a5h.gz
-C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Blazor\obj\Debug\net10.0\compressed\fbws4rjnab-{0}-f9b4xlwswm-f9b4xlwswm.gz
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Blazor\obj\Debug\net10.0\AgenteRAGLocal.Blazor.sourcelink.json
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Blazor\obj\Debug\net10.0\compressed\nx7ksmrpig-{0}-2o1mku0nd5-2o1mku0nd5.gz
+C:\Users\gnfsa\RiderProjects\AgenteRAGLocal\AgenteRAGLocal.Blazor\obj\Debug\net10.0\compressed\fbws4rjnab-{0}-pugbz8rew4-pugbz8rew4.gz
